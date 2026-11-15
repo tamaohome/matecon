@@ -14,7 +14,8 @@ from PySide6.QtWidgets import (
 from matecon.gui.controller import Controller, OperationType
 from matecon.gui.file_card import FileCardContainer
 from matecon.gui.material_treeview import MaterialTreeView
-from matecon.gui.preferences import PreferencesSettings, with_timestamp_suffix
+from matecon.gui.menubar import MainMenuBar
+from matecon.gui.preferences import PreferencesDialog, PreferencesSettings, with_timestamp_suffix
 from matecon.gui.settings import WindowSettings
 from matecon.gui.toolbar import MainToolBar
 from matecon.models.excel_file_set import ExcelFileSet
@@ -31,6 +32,12 @@ class MainWindow(QMainWindow):
         self.controller = Controller(parent=self, on_success=self._on_success, on_error=self._on_error)
 
         self.setWindowTitle("まてコン")
+
+        # メニューバー
+        self.menubar = MainMenuBar(self)
+        self.menubar.closeRequested.connect(self.close)
+        self.menubar.settingsRequested.connect(self.dialog_preferences)
+        self.setMenuBar(self.menubar)
 
         # ツールバー
         self.toolbar = MainToolBar(self)
@@ -170,6 +177,11 @@ class MainWindow(QMainWindow):
 
         output_path = Path(output_filepath_str)
         self.controller.convert_to_text_file(overwrite_confirm=overwrite_confirm, output_filepath=output_path)
+
+    def dialog_preferences(self):
+        """環境設定ダイアログを表示"""
+        dialog = PreferencesDialog(self.preferences, parent=self)
+        dialog.exec()  # OK で保存、Cancel では保存しない
 
     def dialog_clear(self):
         """ファイル一覧クリアの確認ダイアログを表示"""
